@@ -1,0 +1,824 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Career Command Center</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    
+    <!-- Babel for in-browser JSX compilation -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #09090b;
+            color: #fafafa;
+        }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #09090b; }
+        ::-webkit-scrollbar-thumb { background: #27272a; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3f3f46; }
+        
+        /* Fade in animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useMemo } = React;
+
+        // Mapping Lucide icons to FontAwesome for the standalone HTML version
+        const Icon = ({ name, size = 18, className = "" }) => {
+            const iconMap = {
+                LayoutDashboard: 'fa-solid fa-border-all',
+                User: 'fa-solid fa-user',
+                CheckSquare: 'fa-solid fa-list-check',
+                DollarSign: 'fa-solid fa-dollar-sign',
+                BrainCircuit: 'fa-solid fa-brain',
+                Users: 'fa-solid fa-users',
+                Flag: 'fa-solid fa-flag',
+                ChevronRight: 'fa-solid fa-chevron-right',
+                Plus: 'fa-solid fa-plus',
+                Target: 'fa-solid fa-bullseye',
+                Award: 'fa-solid fa-award',
+                Activity: 'fa-solid fa-chart-line',
+                CheckCircle2: 'fa-solid fa-circle-check',
+                Circle: 'fa-regular fa-circle',
+                Trash2: 'fa-solid fa-trash-can'
+            };
+            return <i className={`${iconMap[name]} ${className}`} style={{ fontSize: `${size}px`, width: `${size}px`, textAlign: 'center' }}></i>;
+        };
+
+        const LayoutDashboard = (p) => <Icon name="LayoutDashboard" {...p} />;
+        const User = (p) => <Icon name="User" {...p} />;
+        const CheckSquare = (p) => <Icon name="CheckSquare" {...p} />;
+        const DollarSign = (p) => <Icon name="DollarSign" {...p} />;
+        const BrainCircuit = (p) => <Icon name="BrainCircuit" {...p} />;
+        const Users = (p) => <Icon name="Users" {...p} />;
+        const Flag = (p) => <Icon name="Flag" {...p} />;
+        const ChevronRight = (p) => <Icon name="ChevronRight" {...p} />;
+        const Plus = (p) => <Icon name="Plus" {...p} />;
+        const Target = (p) => <Icon name="Target" {...p} />;
+        const Award = (p) => <Icon name="Award" {...p} />;
+        const Activity = (p) => <Icon name="Activity" {...p} />;
+        const CheckCircle2 = (p) => <Icon name="CheckCircle2" {...p} />;
+        const Circle = (p) => <Icon name="Circle" {...p} />;
+        const Trash2 = (p) => <Icon name="Trash2" {...p} />;
+
+        const DEFAULT_PLANNER_DATA = {
+            profile: {
+                name: "[Your Name]",
+                education: "[Your Education]",
+                experience: "[Your Experience Level]",
+                currentGoal: "Establish Freelance/Consulting Income & Master Power Platform",
+                longTermGoal: "Senior Power Platform Developer / Solutions Architect",
+                targetTimeline: "6 Months to initial transition, 12-18 months to Senior level"
+            },
+            skills: [
+                { id: 's1', category: 'Existing', name: 'Meta Ads', level: 7, max: 10 },
+                { id: 's2', category: 'Existing', name: 'Landing Page', level: 6, max: 10 },
+                { id: 's3', category: 'Existing', name: 'Sales Funnel', level: 6, max: 10 },
+                { id: 's4', category: 'Existing', name: 'Pixel & Tracking', level: 7, max: 10 },
+                { id: 's5', category: 'Existing', name: 'Email Automation', level: 5, max: 10 },
+                { id: 's6', category: 'Power Platform', name: 'Power Apps', level: 0, max: 10 },
+                { id: 's7', category: 'Power Platform', name: 'Power Automate', level: 0, max: 10 },
+                { id: 's8', category: 'Power Platform', name: 'Power BI', level: 0, max: 10 },
+                { id: 's9', category: 'Power Platform', name: 'PL-900', level: 0, max: 10 },
+                { id: 's10', category: 'Power Platform', name: 'PL-100', level: 0, max: 10 },
+                { id: 's11', category: 'Power Platform', name: 'PL-200', level: 0, max: 10 }
+            ],
+            tasks: [
+                { id: 't1', week: 1, day: 1, text: 'Review existing portfolio and update case studies', completed: false },
+                { id: 't2', week: 1, day: 2, text: 'Set up Upwork profile for current skills', completed: false },
+                { id: 't3', week: 1, day: 3, text: 'Begin PL-900 study module 1', completed: false },
+                { id: 't4', week: 1, day: 4, text: 'Send 5 proposals for existing skills', completed: false },
+                { id: 't5', week: 1, day: 5, text: 'Build simple Canvas App for personal tracking', completed: false },
+                { id: 't6', week: 2, day: 1, text: 'Complete PL-900 module 2 & 3', completed: false },
+                { id: 't7', week: 2, day: 2, text: 'Send 10 proposals on Upwork', completed: false },
+                { id: 't8', week: 2, day: 3, text: 'Follow up with past clients for new funnel work', completed: false },
+                { id: 't9', week: 3, day: 1, text: 'Take PL-900 practice exam', completed: false },
+                { id: 't10', week: 3, day: 3, text: 'Build first automated flow in Power Automate', completed: false },
+                { id: 't11', week: 4, day: 1, text: 'Schedule PL-900 Exam', completed: false },
+                { id: 't12', week: 4, day: 5, text: 'Complete Month 1 Review', completed: false },
+            ],
+            income: {
+                months: [
+                    { id: 'm1', name: 'Month 1', target: 2000, actual: 0, targetClients: 2, actualClients: 0 },
+                    { id: 'm2', name: 'Month 2', target: 2500, actual: 0, targetClients: 3, actualClients: 0 },
+                    { id: 'm3', name: 'Month 3', target: 3000, actual: 0, targetClients: 4, actualClients: 0 },
+                    { id: 'm4', name: 'Month 4', target: 3500, actual: 0, targetClients: 4, actualClients: 0 },
+                    { id: 'm5', name: 'Month 5', target: 4000, actual: 0, targetClients: 5, actualClients: 0 },
+                    { id: 'm6', name: 'Month 6', target: 5000, actual: 0, targetClients: 5, actualClients: 0 },
+                ]
+            },
+            clients: [],
+            proposals: [],
+            portfolio: [],
+            milestones: [
+                { id: 'ms1', title: 'First $1,000 Income', targetDate: 'Month 1', completed: false },
+                { id: 'ms2', title: 'First $3,000 Income', targetDate: 'Month 3', completed: false },
+                { id: 'ms3', title: 'First $5,000 Income', targetDate: 'Month 6', completed: false },
+                { id: 'ms4', title: 'PL-900 Certification', targetDate: 'Month 2', completed: false },
+                { id: 'ms5', title: 'PL-100 Certification', targetDate: 'Month 4', completed: false },
+                { id: 'ms6', title: 'PL-200 Certification', targetDate: 'Month 6', completed: false }
+            ],
+        };
+
+        function useStickyState(defaultValue, key) {
+            const [value, setValue] = useState(() => {
+                const stickyValue = window.localStorage.getItem(key);
+                return stickyValue !== null ? JSON.parse(stickyValue) : defaultValue;
+            });
+            useEffect(() => {
+                window.localStorage.setItem(key, JSON.stringify(value));
+            }, [key, value]);
+            return [value, setValue];
+        }
+
+        const Card = ({ children, className = "" }) => (
+            <div className={`bg-zinc-900 border border-zinc-800 rounded-xl overflow-hidden ${className}`}>
+                {children}
+            </div>
+        );
+
+        const ProgressBar = ({ progress, color = "bg-blue-500", height = "h-2" }) => (
+            <div className={`w-full bg-zinc-800 rounded-full overflow-hidden ${height}`}>
+                <div 
+                    className={`${height} ${color} transition-all duration-500 ease-out`} 
+                    style={{ width: `${Math.min(100, Math.max(0, progress))}%` }} 
+                />
+            </div>
+        );
+
+        const Badge = ({ children, color = "bg-zinc-800 text-zinc-300" }) => (
+            <span className={`text-xs font-medium px-2 py-1 rounded-md ${color}`}>
+                {children}
+            </span>
+        );
+
+        const Input = ({ label, value, onChange, type = "text", placeholder, className = "" }) => (
+            <div className={`flex flex-col gap-1.5 ${className}`}>
+                {label && <label className="text-xs font-semibold text-zinc-400 uppercase tracking-wider">{label}</label>}
+                <input
+                    type={type}
+                    value={value}
+                    onChange={onChange}
+                    placeholder={placeholder}
+                    className="bg-zinc-950 border border-zinc-800 text-zinc-100 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors"
+                />
+            </div>
+        );
+
+        const NavItem = ({ icon: IconComponent, label, active, onClick }) => (
+            <button
+                onClick={onClick}
+                className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                    active 
+                        ? 'bg-blue-500/10 text-blue-400' 
+                        : 'text-zinc-400 hover:bg-zinc-800/50 hover:text-zinc-200'
+                }`}
+            >
+                <IconComponent size={18} className={active ? "text-blue-400" : "text-zinc-500"} />
+                {label}
+            </button>
+        );
+
+        const DashboardView = ({ data, updateData }) => {
+            const completedTasks = data.tasks.filter(t => t.completed).length;
+            const taskProgress = data.tasks.length > 0 ? Math.round((completedTasks / data.tasks.length) * 100) : 0;
+            
+            const currentMonth = data.income.months[0];
+            const incomeProgress = currentMonth.target > 0 ? Math.round((currentMonth.actual / currentMonth.target) * 100) : 0;
+
+            const completedMilestones = data.milestones.filter(m => m.completed).length;
+            const milestoneProgress = Math.round((completedMilestones / data.milestones.length) * 100);
+
+            const overallScore = Math.round((taskProgress + incomeProgress + milestoneProgress) / 3);
+            const todaysTasks = data.tasks.filter(t => !t.completed).slice(0, 3);
+
+            return (
+                <div className="space-y-6 animate-in">
+                    <header className="mb-8">
+                        <h1 className="text-3xl font-bold text-white mb-2">Command Center</h1>
+                        <p className="text-zinc-400">Welcome back. Here is your current career trajectory.</p>
+                    </header>
+
+                    <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                        <Card className="p-5 flex flex-col justify-between">
+                            <div className="flex justify-between items-start mb-4">
+                                <div className="p-2 bg-blue-500/10 text-blue-400 rounded-lg"><Activity size={20} /></div>
+                                <span className="text-2xl font-bold text-white">{overallScore}%</span>
+                            </div>
+                            <div>
+                                <p className="text-sm text-zinc-400 mb-2">Overall Progress</p>
+                                <ProgressBar progress={overallScore} color="bg-blue-500" />
+                            </div>
+                        </Card>
+                        
+                        <Card className="p-5 flex flex-col justify-between">
+                            <div className="flex justify-between items-start mb-4">
+                                <div className="p-2 bg-emerald-500/10 text-emerald-400 rounded-lg"><DollarSign size={20} /></div>
+                                <span className="text-2xl font-bold text-white">${currentMonth.actual}</span>
+                            </div>
+                            <div>
+                                <div className="flex justify-between text-sm mb-2">
+                                    <span className="text-zinc-400">M1 Income</span>
+                                    <span className="text-zinc-500">Target: ${currentMonth.target}</span>
+                                </div>
+                                <ProgressBar progress={incomeProgress} color="bg-emerald-500" />
+                            </div>
+                        </Card>
+
+                        <Card className="p-5 flex flex-col justify-between">
+                            <div className="flex justify-between items-start mb-4">
+                                <div className="p-2 bg-purple-500/10 text-purple-400 rounded-lg"><CheckSquare size={20} /></div>
+                                <span className="text-2xl font-bold text-white">{completedTasks}/{data.tasks.length}</span>
+                            </div>
+                            <div>
+                                <p className="text-sm text-zinc-400 mb-2">Action Plan</p>
+                                <ProgressBar progress={taskProgress} color="bg-purple-500" />
+                            </div>
+                        </Card>
+
+                        <Card className="p-5 flex flex-col justify-between">
+                            <div className="flex justify-between items-start mb-4">
+                                <div className="p-2 bg-orange-500/10 text-orange-400 rounded-lg"><Award size={20} /></div>
+                                <span className="text-2xl font-bold text-white">{completedMilestones}/{data.milestones.length}</span>
+                            </div>
+                            <div>
+                                <p className="text-sm text-zinc-400 mb-2">Milestones</p>
+                                <ProgressBar progress={milestoneProgress} color="bg-orange-500" />
+                            </div>
+                        </Card>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div className="lg:col-span-2 space-y-6">
+                            <Card className="p-6 border-l-4 border-l-blue-500">
+                                <h2 className="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                                    <Target size={18} className="text-blue-400" /> Today's Focus
+                               </h2>
+                                <div className="space-y-3">
+                                    {todaysTasks.length > 0 ? todaysTasks.map(task => (
+                                        <div key={task.id} className="flex items-start gap-3 p-3 bg-zinc-950/50 rounded-lg border border-zinc-800/50">
+                                            <button onClick={() => {
+                                                    const newTasks = data.tasks.map(t => t.id === task.id ? {...t, completed: !t.completed} : t);
+                                                    updateData({ tasks: newTasks });
+                                                }}
+                                                className="mt-0.5 text-zinc-500 hover:text-blue-400 transition-colors"
+                                            >
+                                                <Circle size={18} />
+                                            </button>
+                                            <span className="text-sm text-zinc-200">{task.text}</span>
+                                            <Badge color="bg-zinc-800 text-zinc-400 ml-auto">Wk {task.week}</Badge>
+                                        </div>
+                                    )) : (
+                                        <p className="text-sm text-zinc-500 italic">All caught up for today!</p>
+                                    )}
+                                </div>
+                            </Card>
+
+                            <div className="grid grid-cols-2 gap-4">
+                                <Card className="p-5">
+                                   <h3 className="text-sm font-semibold text-zinc-400 mb-3 uppercase tracking-wider">Active Clients</h3>
+                                   <div className="text-3xl font-light text-white mb-1">{data.clients.filter(c => c.status === 'Active').length}</div>
+                                </Card>
+                                <Card className="p-5">
+                                   <h3 className="text-sm font-semibold text-zinc-400 mb-3 uppercase tracking-wider">Pending Proposals</h3>
+                                   <div className="text-3xl font-light text-white mb-1">{data.proposals.filter(p => p.status === 'Sent' || p.status === 'Negotiation').length}</div>
+                                </Card>
+                            </div>
+                        </div>
+
+                        <div className="space-y-6">
+                            <Card className="p-6">
+                                <h3 className="text-sm font-semibold text-zinc-400 mb-4 uppercase tracking-wider">Upcoming Milestones</h3>
+                                <div className="space-y-4">
+                                    {data.milestones.filter(m => !m.completed).slice(0,4).map(m => (
+                                        <div key={m.id} className="flex items-center gap-3">
+                                            <div className="w-2 h-2 rounded-full bg-zinc-700"></div>
+                                            <div>
+                                                <p className="text-sm text-zinc-200 font-medium">{m.title}</p>
+                                                <p className="text-xs text-zinc-500">Target: {m.targetDate}</p>
+                                            </div>
+                                        </div>
+                                    ))}
+                                </div>
+                            </Card>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const ProfileView = ({ data, updateData }) => {
+            const handleChange = (field, value) => {
+                updateData({ profile: { ...data.profile, [field]: value } });
+            };
+
+            return (
+                <div className="space-y-6 animate-in max-w-3xl">
+                    <header className="mb-6">
+                        <h1 className="text-2xl font-bold text-white">Profile Summary</h1>
+                        <p className="text-sm text-zinc-400">Foundation of your career operating system.</p>
+                    </header>
+
+                    <Card className="p-6 space-y-5">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                            <Input label="Full Name" value={data.profile.name} onChange={(e) => handleChange('name', e.target.value)} />
+                            <Input label="Education" value={data.profile.education} onChange={(e) => handleChange('education', e.target.value)} />
+                            <Input label="Experience Level" value={data.profile.experience} onChange={(e) => handleChange('experience', e.target.value)} className="md:col-span-2" />
+                        </div>
+                        
+                        <div className="border-t border-zinc-800 pt-5 space-y-5">
+                            <div>
+                                <label className="text-xs font-semibold text-blue-400 uppercase tracking-wider mb-2 block">Current Goal (3-6 Months)</label>
+                                <textarea 
+                                    value={data.profile.currentGoal}
+                                    onChange={(e) => handleChange('currentGoal', e.target.value)}
+                                    className="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-3 text-sm text-zinc-200 focus:border-blue-500 focus:outline-none min-h-[80px]"
+                                />
+                            </div>
+                            <div>
+                                <label className="text-xs font-semibold text-purple-400 uppercase tracking-wider mb-2 block">Long-Term Goal (1-3 Years)</label>
+                                <textarea 
+                                    value={data.profile.longTermGoal}
+                                    onChange={(e) => handleChange('longTermGoal', e.target.value)}
+                                    className="w-full bg-zinc-950 border border-zinc-800 rounded-lg p-3 text-sm text-zinc-200 focus:border-purple-500 focus:outline-none min-h-[80px]"
+                                />
+                            </div>
+                            <Input label="Target Timeline" value={data.profile.targetTimeline} onChange={(e) => handleChange('targetTimeline', e.target.value)} />
+                        </div>
+                    </Card>
+                </div>
+            );
+        };
+
+        const ActionPlanView = ({ data, updateData }) => {
+            const toggleTask = (taskId) => {
+                const newTasks = data.tasks.map(t => t.id === taskId ? { ...t, completed: !t.completed } : t);
+                updateData({ tasks: newTasks });
+            };
+            const [activeWeek, setActiveWeek] = useState(1);
+            const weeks = [1, 2, 3, 4];
+
+            return (
+                <div className="space-y-6 animate-in max-w-4xl">
+                    <header className="mb-6 flex justify-between items-end">
+                        <div>
+                            <h1 className="text-2xl font-bold text-white">30-Day Action Plan</h1>
+                            <p className="text-sm text-zinc-400">Daily execution driver.</p>
+                        </div>
+                        <div className="text-right">
+                            <div className="text-2xl font-bold text-blue-400">
+                                {Math.round((data.tasks.filter(t => t.completed).length / Math.max(1, data.tasks.length)) * 100)}%
+                            </div>
+                            <div className="text-xs text-zinc-500 uppercase tracking-wider">Overall Completion</div>
+                        </div>
+                    </header>
+
+                    <div className="flex gap-2 mb-6 bg-zinc-900 p-1 rounded-lg w-fit border border-zinc-800">
+                        {weeks.map(week => (
+                            <button
+                                key={week}
+                                onClick={() => setActiveWeek(week)}
+                                className={`px-4 py-1.5 rounded-md text-sm font-medium transition-colors ${
+                                    activeWeek === week ? 'bg-zinc-800 text-white shadow-sm' : 'text-zinc-400 hover:text-zinc-200'
+                                }`}
+                            >
+                                Week {week}
+                            </button>
+                        ))}
+                    </div>
+
+                    <Card className="p-0">
+                        <div className="divide-y divide-zinc-800">
+                            {data.tasks.filter(t => t.week === activeWeek).map(task => (
+                                <div key={task.id} className="flex items-center gap-4 p-4 hover:bg-zinc-800/20 transition-colors group">
+                                    <button onClick={() => toggleTask(task.id)} className="text-zinc-500 hover:text-blue-400 transition-colors focus:outline-none">
+                                        {task.completed ? <CheckCircle2 size={22} className="text-blue-500" /> : <Circle size={22} />}
+                                    </button>
+                                    <span className={`text-sm flex-1 ${task.completed ? 'text-zinc-500 line-through' : 'text-zinc-200'}`}>
+                                        {task.text}
+                                    </span>
+                                    <Badge color="bg-zinc-800 text-zinc-500">Day {task.day}</Badge>
+                                </div>
+                            ))}
+                            {data.tasks.filter(t => t.week === activeWeek).length === 0 && (
+                                <div className="p-8 text-center text-zinc-500 text-sm">No tasks assigned for this week yet.</div>
+                            )}
+                        </div>
+                    </Card>
+                </div>
+            );
+        };
+
+        const IncomeTrackerView = ({ data, updateData }) => {
+            const handleUpdate = (id, field, value) => {
+                const numValue = value === '' ? 0 : Number(value);
+                const newMonths = data.income.months.map(m => m.id === id ? { ...m, [field]: numValue } : m);
+                updateData({ income: { ...data.income, months: newMonths } });
+            };
+
+            return (
+                <div className="space-y-6 animate-in">
+                    <header className="mb-6">
+                        <h1 className="text-2xl font-bold text-white">Income Tracker</h1>
+                        <p className="text-sm text-zinc-400">Track actuals against planner targets.</p>
+                    </header>
+
+                    <div className="grid gap-4">
+                        {data.income.months.map((month) => {
+                            const progress = month.target > 0 ? Math.min(100, Math.round((month.actual / month.target) * 100)) : 0;
+                            const variance = month.actual - month.target;
+                            
+                            return (
+                                <Card key={month.id} className="p-5 flex flex-col md:flex-row gap-6 items-center">
+                                    <div className="w-full md:w-32 shrink-0 text-center md:text-left">
+                                        <h3 className="text-lg font-bold text-white">{month.name}</h3>
+                                        <p className="text-xs text-zinc-500 uppercase tracking-wider">Target: ${month.target}</p>
+                                    </div>
+                                    
+                                    <div className="flex-1 w-full space-y-4">
+                                        <div className="flex flex-col sm:flex-row gap-4">
+                                            <div className="flex-1">
+                                                <label className="text-xs text-zinc-400 mb-1 block">Actual Income ($)</label>
+                                                <input 
+                                                    type="number" 
+                                                    value={month.actual || ''} 
+                                                    onChange={(e) => handleUpdate(month.id, 'actual', e.target.value)}
+                                                    className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-1.5 text-sm text-emerald-400 font-medium focus:border-emerald-500 focus:outline-none"
+                                                />
+                                            </div>
+                                            <div className="flex-1">
+                                                <label className="text-xs text-zinc-400 mb-1 block">Actual Clients</label>
+                                                <input 
+                                                    type="number" 
+                                                    value={month.actualClients || ''} 
+                                                    onChange={(e) => handleUpdate(month.id, 'actualClients', e.target.value)}
+                                                    className="w-full bg-zinc-950 border border-zinc-800 rounded-lg px-3 py-1.5 text-sm text-zinc-200 focus:border-blue-500 focus:outline-none"
+                                                />
+                                                <p className="text-[10px] text-zinc-500 mt-1">Target: {month.targetClients}</p>
+                                            </div>
+                                        </div>
+                                        
+                                        <div>
+                                           <div className="flex justify-between text-xs mb-1">
+                                             <span className={variance >= 0 ? "text-emerald-500" : "text-rose-500"}>
+                                                {variance >= 0 ? '+' : ''}${variance} Variance
+                                             </span>
+                                             <span className="text-zinc-400">{progress}% Achieved</span>
+                                           </div>
+                                           <ProgressBar progress={progress} color={progress >= 100 ? "bg-emerald-500" : "bg-blue-500"} />
+                                        </div>
+                                    </div>
+                                </Card>
+                            )
+                        })}
+                    </div>
+                </div>
+            );
+        };
+
+        const SkillsView = ({ data, updateData }) => {
+            const updateSkill = (id, newLevel) => {
+                const newSkills = data.skills.map(s => s.id === id ? { ...s, level: parseInt(newLevel) || 0 } : s);
+                updateData({ skills: newSkills });
+            };
+
+            const existing = data.skills.filter(s => s.category === 'Existing');
+            const powerPlatform = data.skills.filter(s => s.category === 'Power Platform');
+
+            const renderSkillGroup = (title, skillsList, colorClass) => (
+                <Card className="p-6">
+                    <h2 className="text-lg font-bold text-white mb-6 border-b border-zinc-800 pb-3">{title}</h2>
+                    <div className="space-y-6">
+                        {skillsList.map(skill => (
+                            <div key={skill.id}>
+                                <div className="flex justify-between items-end mb-2">
+                                    <label className="text-sm font-medium text-zinc-200">{skill.name}</label>
+                                    <div className="flex items-center gap-2">
+                                        <input 
+                                            type="number" 
+                                            min="0" max="10" 
+                                            value={skill.level}
+                                            onChange={(e) => updateSkill(skill.id, e.target.value)}
+                                            className={`w-12 bg-transparent border-b border-zinc-700 text-center text-sm font-bold focus:outline-none ${colorClass}`}
+                                        />
+                                        <span className="text-xs text-zinc-500">/ 10</span>
+                                    </div>
+                                </div>
+                                <div className="w-full bg-zinc-950 h-1.5 rounded-full overflow-hidden">
+                                    <div 
+                                        className={`h-full transition-all duration-300 ${colorClass.replace('text-', 'bg-')}`} 
+                                        style={{ width: `${(skill.level / skill.max) * 100}%` }} 
+                                    />
+                                </div>
+                            </div>
+                        ))}
+                    </div>
+                </Card>
+            );
+
+            return (
+                <div className="space-y-6 animate-in max-w-5xl">
+                    <header className="mb-6">
+                        <h1 className="text-2xl font-bold text-white">Skill Development Center</h1>
+                        <p className="text-sm text-zinc-400">Track competencies mapping to planner targets.</p>
+                    </header>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {renderSkillGroup("Existing Skills Base", existing, "text-blue-500")}
+                        {renderSkillGroup("Power Platform Target", powerPlatform, "text-purple-500")}
+                    </div>
+                </div>
+            );
+        };
+
+        const CRMView = ({ data, updateData }) => {
+            const [activeTab, setActiveTab] = useState('clients');
+
+            const handleAddClient = () => {
+                const newClient = { id: Date.now().toString(), name: 'New Client', service: 'Consulting', status: 'Active', value: 0 };
+                updateData({ clients: [...data.clients, newClient] });
+            };
+
+            const handleAddProposal = () => {
+                const newProp = { id: Date.now().toString(), client: 'Prospect', status: 'Sent', date: new Date().toLocaleDateString() };
+                updateData({ proposals: [...data.proposals, newProp] });
+            };
+
+            return (
+                <div className="space-y-6 animate-in">
+                    <header className="mb-6 flex justify-between items-center">
+                        <div>
+                            <h1 className="text-2xl font-bold text-white">Client & Pipeline</h1>
+                            <p className="text-sm text-zinc-400">Manage relationships and income sources.</p>
+                        </div>
+                    </header>
+
+                    <div className="flex gap-4 border-b border-zinc-800 pb-px mb-6">
+                        <button 
+                            onClick={() => setActiveTab('clients')}
+                            className={`pb-2 text-sm font-medium border-b-2 transition-colors ${activeTab === 'clients' ? 'border-blue-500 text-blue-400' : 'border-transparent text-zinc-500 hover:text-zinc-300'}`}
+                        >
+                            Active Clients
+                        </button>
+                        <button 
+                            onClick={() => setActiveTab('proposals')}
+                            className={`pb-2 text-sm font-medium border-b-2 transition-colors ${activeTab === 'proposals' ? 'border-blue-500 text-blue-400' : 'border-transparent text-zinc-500 hover:text-zinc-300'}`}
+                        >
+                            Proposal Tracker
+                        </button>
+                    </div>
+
+                    {activeTab === 'clients' && (
+                        <Card className="p-0">
+                            <div className="p-4 flex justify-between items-center border-b border-zinc-800">
+                                <h3 className="text-sm font-semibold text-zinc-300">Client Roster</h3>
+                                <button onClick={handleAddClient} className="flex items-center gap-2 text-xs bg-zinc-800 hover:bg-zinc-700 text-white px-3 py-1.5 rounded-md transition-colors">
+                                    <Plus size={14} /> Add Client
+                                </button>
+                            </div>
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left text-sm">
+                                    <thead className="bg-zinc-950/50 text-zinc-500 uppercase text-[10px] tracking-wider">
+                                        <tr>
+                                            <th className="px-4 py-3 font-medium">Client Name</th>
+                                            <th className="px-4 py-3 font-medium">Service</th>
+                                            <th className="px-4 py-3 font-medium">Value</th>
+                                            <th className="px-4 py-3 font-medium">Status</th>
+                                            <th className="px-4 py-3 font-medium">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-zinc-800">
+                                        {data.clients.length === 0 ? (
+                                            <tr><td colSpan="5" className="px-4 py-8 text-center text-zinc-500">No clients tracked yet.</td></tr>
+                                        ) : data.clients.map(c => (
+                                            <tr key={c.id} className="hover:bg-zinc-900/50">
+                                                <td className="px-4 py-3 text-zinc-200">{c.name}</td>
+                                                <td className="px-4 py-3 text-zinc-400">{c.service}</td>
+                                                <td className="px-4 py-3 text-emerald-400">${c.value}</td>
+                                                <td className="px-4 py-3"><Badge color="bg-blue-500/10 text-blue-400">{c.status}</Badge></td>
+                                                <td className="px-4 py-3 text-zinc-600 hover:text-rose-400 cursor-pointer" onClick={() => updateData({clients: data.clients.filter(x => x.id !== c.id)})}>
+                                                    <Trash2 size={16} />
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </Card>
+                    )}
+
+                    {activeTab === 'proposals' && (
+                        <Card className="p-0">
+                            <div className="p-4 flex justify-between items-center border-b border-zinc-800">
+                                <h3 className="text-sm font-semibold text-zinc-300">Pipeline</h3>
+                                <button onClick={handleAddProposal} className="flex items-center gap-2 text-xs bg-zinc-800 hover:bg-zinc-700 text-white px-3 py-1.5 rounded-md transition-colors">
+                                    <Plus size={14} /> Add Proposal
+                                </button>
+                            </div>
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left text-sm">
+                                    <thead className="bg-zinc-950/50 text-zinc-500 uppercase text-[10px] tracking-wider">
+                                        <tr>
+                                            <th className="px-4 py-3 font-medium">Date</th>
+                                            <th className="px-4 py-3 font-medium">Prospect</th>
+                                            <th className="px-4 py-3 font-medium">Status</th>
+                                            <th className="px-4 py-3 font-medium">Actions</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-zinc-800">
+                                        {data.proposals.length === 0 ? (
+                                            <tr><td colSpan="4" className="px-4 py-8 text-center text-zinc-500">No proposals tracked yet.</td></tr>
+                                        ) : data.proposals.map(p => (
+                                            <tr key={p.id} className="hover:bg-zinc-900/50">
+                                                <td className="px-4 py-3 text-zinc-400">{p.date}</td>
+                                                <td className="px-4 py-3 text-zinc-200">{p.client}</td>
+                                                <td className="px-4 py-3">
+                                                    <select 
+                                                        value={p.status} 
+                                                        onChange={(e) => {
+                                                            const newP = data.proposals.map(x => x.id === p.id ? {...x, status: e.target.value} : x);
+                                                            updateData({proposals: newP});
+                                                        }}
+                                                        className="bg-zinc-950 border border-zinc-800 text-xs rounded px-2 py-1 text-zinc-300 focus:outline-none"
+                                                    >
+                                                        <option>Sent</option>
+                                                        <option>Replied</option>
+                                                        <option>Call</option>
+                                                        <option>Negotiation</option>
+                                                        <option>Won</option>
+                                                        <option>Lost</option>
+                                                    </select>
+                                                </td>
+                                                <td className="px-4 py-3 text-zinc-600 hover:text-rose-400 cursor-pointer" onClick={() => updateData({proposals: data.proposals.filter(x => x.id !== p.id)})}>
+                                                    <Trash2 size={16} />
+                                                </td>
+                                            </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </Card>
+                    )}
+                </div>
+            );
+        };
+
+        const MilestonesView = ({ data, updateData }) => {
+            const toggleMilestone = (id) => {
+                const newMs = data.milestones.map(m => m.id === id ? { ...m, completed: !m.completed } : m);
+                updateData({ milestones: newMs });
+            };
+
+            return (
+                <div className="space-y-6 animate-in max-w-3xl">
+                    <header className="mb-8">
+                        <h1 className="text-2xl font-bold text-white">Milestones & Motivation</h1>
+                        <p className="text-sm text-zinc-400">Your core career targets outlined in the planner.</p>
+                    </header>
+
+                    <Card className="p-6 bg-gradient-to-br from-zinc-900 to-zinc-950 border-zinc-800">
+                        <div className="relative border-l border-zinc-800 ml-4 space-y-8 py-4">
+                            {data.milestones.map((ms, idx) => (
+                                <div key={ms.id} className="relative pl-8">
+                                    <button 
+                                        onClick={() => toggleMilestone(ms.id)}
+                                        className={`absolute -left-4 top-0.5 w-8 h-8 rounded-full border-4 border-zinc-950 flex items-center justify-center transition-colors focus:outline-none ${
+                                            ms.completed ? 'bg-orange-500 text-white' : 'bg-zinc-800 text-zinc-500 hover:bg-zinc-700'
+                                        }`}
+                                    >
+                                        {ms.completed ? <CheckCircle2 size={16} /> : <span className="text-[10px] font-bold">{idx + 1}</span>}
+                                    </button>
+                                    <div>
+                                        <h3 className={`text-lg font-bold ${ms.completed ? 'text-white' : 'text-zinc-300'}`}>{ms.title}</h3>
+                                        <p className="text-sm text-zinc-500 mt-1">Target Deadline: <span className="text-zinc-400">{ms.targetDate}</span></p>
+                                        {ms.completed && <Badge color="bg-orange-500/10 text-orange-400 mt-2 inline-block">Achieved</Badge>}
+                                    </div>
+                                </div>
+                            ))}
+                        </div>
+                    </Card>
+
+                    <div className="p-6 rounded-xl border border-zinc-800/50 bg-zinc-950/50 text-center mt-8">
+                        <p className="italic text-zinc-400 font-serif text-lg">"Discipline equals freedom."</p>
+                    </div>
+                </div>
+            );
+        };
+
+        function CareerCommandCenter() {
+            const [data, setData] = useStickyState(DEFAULT_PLANNER_DATA, 'career-planner-v1-html');
+            const [activeView, setActiveView] = useState('dashboard');
+            const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+            const updateData = (newData) => {
+                setData(prev => ({ ...prev, ...newData }));
+            };
+
+            const navItems = [
+                { id: 'dashboard', label: 'Overview', icon: LayoutDashboard },
+                { id: 'profile', label: 'Profile Summary', icon: User },
+                { id: 'tasks', label: '30-Day Action Plan', icon: CheckSquare },
+                { id: 'income', label: 'Income Tracker', icon: DollarSign },
+                { id: 'skills', label: 'Skill Development', icon: BrainCircuit },
+                { id: 'crm', label: 'Clients & Pipeline', icon: Users },
+                { id: 'milestones', label: 'Milestones', icon: Flag },
+            ];
+
+            const renderView = () => {
+                switch(activeView) {
+                    case 'dashboard': return <DashboardView data={data} updateData={updateData} />;
+                    case 'profile': return <ProfileView data={data} updateData={updateData} />;
+                    case 'tasks': return <ActionPlanView data={data} updateData={updateData} />;
+                    case 'income': return <IncomeTrackerView data={data} updateData={updateData} />;
+                    case 'skills': return <SkillsView data={data} updateData={updateData} />;
+                    case 'crm': return <CRMView data={data} updateData={updateData} />;
+                    case 'milestones': return <MilestonesView data={data} updateData={updateData} />;
+                    default: return <DashboardView data={data} updateData={updateData} />;
+                }
+            };
+
+            return (
+                <div className="min-h-screen bg-zinc-950 text-zinc-50 flex flex-col md:flex-row font-sans selection:bg-blue-500/30">
+                    
+                    {/* Mobile Header */}
+                    <div className="md:hidden flex items-center justify-between p-4 border-b border-zinc-800 bg-zinc-950 z-20">
+                        <div className="flex items-center gap-2 font-bold text-white">
+                            <Activity size={20} className="text-blue-500" /> OS.
+                        </div>
+                        <button onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)} className="text-zinc-400 focus:outline-none w-8 h-8 flex items-center justify-center">
+                            {isMobileMenuOpen ? <Trash2 size={20} className="rotate-90 opacity-0 absolute" /> : <ChevronRight size={20} className="transform transition-transform" />}
+                             <i className={`fa-solid fa-chevron-right transform transition-transform duration-300 ${isMobileMenuOpen ? 'rotate-90' : ''}`} style={{ fontSize: '20px' }}></i>
+                        </button>
+                    </div>
+
+                    {/* Sidebar Navigation */}
+                    <aside className={`
+                        fixed inset-y-0 left-0 z-10 w-64 bg-zinc-950 border-r border-zinc-800 p-4 flex flex-col transform transition-transform duration-300 ease-in-out
+                        md:relative md:translate-x-0
+                        ${isMobileMenuOpen ? 'translate-x-0 top-[60px]' : '-translate-x-full'}
+                    `}>
+                        <div className="hidden md:flex items-center gap-2 font-bold text-white mb-8 px-2">
+                            <Activity size={24} className="text-blue-500" /> Career OS.
+                        </div>
+
+                        <nav className="flex-1 space-y-1">
+                            {navItems.map(item => (
+                                <NavItem 
+                                    key={item.id} 
+                                    icon={item.icon} 
+                                    label={item.label} 
+                                    active={activeView === item.id}
+                                    onClick={() => {
+                                        setActiveView(item.id);
+                                        setIsMobileMenuOpen(false);
+                                    }}
+                                />
+                            ))}
+                        </nav>
+
+                        <div className="mt-auto pt-4 border-t border-zinc-800">
+                            <div className="px-3 py-2 text-xs text-zinc-500 mb-2 font-semibold uppercase tracking-wider">Storage</div>
+                            <div className="flex items-center justify-between px-3 text-xs text-zinc-400">
+                                <span>Browser Local</span>
+                                <span className="flex items-center gap-1 text-emerald-500"><Circle size={8} className="fill-current" /> Active</span>
+                            </div>
+                        </div>
+                    </aside>
+
+                    {/* Main Content Area */}
+                    <main className="flex-1 p-4 md:p-8 overflow-y-auto w-full max-w-[1600px] mx-auto pb-24 md:pb-8">
+                        {renderView()}
+                    </main>
+
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<CareerCommandCenter />);
+    </script>
+</body>
+</html>
